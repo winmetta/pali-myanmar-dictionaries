@@ -172,7 +172,8 @@ def build_notes(manifest: Manifest, repo_root: Path, tag: str) -> str:
 def write_notes(release_dir: Path, repo_root: Path) -> Path:
     """Write `RELEASE_NOTES.md` into a packaged release directory, from its `manifest.json`."""
     manifest = json.loads((release_dir / "manifest.json").read_text(encoding="utf-8"))
-    notes = build_notes(manifest, repo_root, str(manifest["release"]))
     path = release_dir / "RELEASE_NOTES.md"
+    path.unlink(missing_ok=True)  # a failed run must never leave notes from an earlier one
+    notes = build_notes(manifest, repo_root, str(manifest["release"]))
     path.write_text(notes, encoding="utf-8")
     return path

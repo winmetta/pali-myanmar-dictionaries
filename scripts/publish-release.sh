@@ -10,14 +10,15 @@ usage() {
     cat <<'USAGE'
 Usage: publish-release.sh [--draft] <release-dir>
 
-Verifies SHA256SUMS and RELEASE_NOTES.md in <release-dir>, then creates the GitHub Release named
+Verifies SHA256SUMS, regenerates RELEASE_NOTES.md from manifest.json and the current docs (failing
+if they are out of date), then creates the GitHub Release named
 in its manifest.json with every file in the directory attached. Use --draft to review it first.
 USAGE
 }
 
 require_files() {
     local dir="$1" file
-    for file in manifest.json SHA256SUMS RELEASE_NOTES.md; do
+    for file in manifest.json SHA256SUMS; do
         if [ ! -f "${dir}/${file}" ]; then
             printf 'Missing %s in %s (run scripts/package-release.py first)\n' "${file}" "${dir}" >&2
             return 1
@@ -53,6 +54,8 @@ main() {
     fi
     require_files "${dir}"
     verify_checksums "${dir}" >/dev/null
+    # Rebuild the notes from the manifest and the current docs: a stale file is never published.
+    python3 "$(dirname "${BASH_SOURCE[0]}")/release-notes.py" "${dir}" >/dev/null
     local tag
     tag="$(release_tag "${dir}")"
     for heading in "## Master databases: which one to download" "## Licences and attribution" "## Key version and package"; do

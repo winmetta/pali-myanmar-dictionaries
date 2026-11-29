@@ -86,6 +86,17 @@ class ReleaseNotesTests(unittest.TestCase):
                 path.read_text(encoding="utf-8").startswith("# pali-myanmar-dictionaries v9.9.9")
             )
 
+    def test_a_failed_run_removes_stale_notes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "manifest.json").write_text(
+                json.dumps(_manifest(pd_entries=400_000)), encoding="utf-8"
+            )
+            stale = Path(tmp) / "RELEASE_NOTES.md"
+            stale.write_text("old notes", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                write_notes(Path(tmp), REPO_ROOT)
+            self.assertFalse(stale.exists())
+
     def test_the_docs_exist(self) -> None:
         self.assertTrue((REPO_ROOT / MASTER_DOC).is_file())
         self.assertTrue((REPO_ROOT / LICENSES_DOC).is_file())

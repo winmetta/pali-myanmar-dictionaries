@@ -69,6 +69,15 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertTrue(stale_facts("nothing", _manifest()))
         self.assertEqual(len(expected_facts(_manifest())), 7)
 
+    def test_a_number_inside_a_longer_number_does_not_count(self) -> None:
+        manifest = _manifest()
+        facts = expected_facts(manifest)
+        doc = " ".join(f"1{value}" for value in facts.values())  # 1387,137 etc. are not matches
+        self.assertEqual(len(stale_facts(doc, manifest)), len(facts))
+        doc = " ".join(f"`{value}`," for value in facts.values())  # a comma after is fine
+        self.assertEqual(stale_facts(doc, manifest), [])
+        self.assertTrue(stale_facts(" ".join(f"{value},000" for value in facts.values()), manifest))
+
     def test_write_notes_reads_the_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "manifest.json").write_text(json.dumps(_manifest()), encoding="utf-8")

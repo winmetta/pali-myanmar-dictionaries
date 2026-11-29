@@ -50,12 +50,17 @@ def expected_facts(manifest: Manifest) -> dict[str, str]:
     }
 
 
+def _quotes(doc_text: str, value: str) -> bool:
+    """Whether the doc contains the number as a whole token (not inside a longer number)."""
+    return re.search(rf"(?<![\d,]){re.escape(value)}(?![\d]|,\d)", doc_text) is not None
+
+
 def stale_facts(doc_text: str, manifest: Manifest, *, counts_only: bool = False) -> list[str]:
     """Descriptions of the numbers the doc does not quote (so it is out of date)."""
     return [
         f"{what}: {value}"
         for what, value in expected_facts(manifest).items()
-        if value not in doc_text and not (counts_only and "size" in what)
+        if not _quotes(doc_text, value) and not (counts_only and "size" in what)
     ]
 
 

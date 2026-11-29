@@ -21,6 +21,7 @@ SHARDS = "pali-lookup-shards.tar.zst"
 
 # The headings every release's notes must contain. A test pins this list.
 REQUIRED_HEADINGS = (
+    "## What to download",
     "## Assets",
     "## Master databases: which one to download",
     "## Licences and attribution",
@@ -136,6 +137,28 @@ def _key_section(manifest: Manifest, tag: str) -> str:
     return "\n".join(lines)
 
 
+def _what_to_download(manifest: Manifest) -> str:
+    assets: dict[str, dict[str, object]] = manifest["assets"]  # type: ignore[assignment]
+    pd, full, shards = assets[PD_MASTER], assets[FULL_MASTER], assets[SHARDS]
+    pali_text: dict[str, object] = manifest["pali_text"]  # type: ignore[assignment]
+    lines = [
+        f"- **An app with no ShareAlike duty:** `{PD_MASTER}` ({_n(pd['entries'])} entries, "
+        f"{_n(pd['zst_bytes'])} bytes). Public-domain and CC0 rows only.",
+        f"- **Full coverage of the 29-book _Tipiṭaka Abhidhāna_:** `{FULL_MASTER}` "
+        f"({_n(full['entries'])} entries, {_n(full['zst_bytes'])} bytes). Adds CC BY-SA 4.0 OCR "
+        "rows, so attribution and ShareAlike apply.",
+        f"- **Lookup in a web page, with no server:** `{SHARDS}` "
+        f"({_n(shards['zst_bytes'])} bytes). Upload the files to a CDN.",
+    ]
+    if "tarball" in pali_text:
+        lines.append(
+            f"- **The same text and key code in JavaScript:** `{pali_text['tarball']}` "
+            "(`@winmetta/pali-text`)."
+        )
+    lines.append("- **One dictionary on its own:** its `<source_id>.db.zst` or `.jsonl.zst` below.")
+    return "\n".join(lines)
+
+
 VERIFY = """Download `SHA256SUMS` beside the files you need and check them:
 
 ```bash
@@ -156,6 +179,7 @@ def build_notes(manifest: Manifest, repo_root: Path, tag: str) -> str:
         f"# pali-myanmar-dictionaries {tag}",
         "Open Myanmar Unicode Pāḷi–Myanmar dictionary datasets with source-book, volume and page "
         "attribution.",
+        "## What to download\n\n" + _what_to_download(manifest),
         "## Assets\n\n" + _assets_table(manifest),
         "## Master databases: which one to download\n\n" + _body(MASTER_DOC, repo_root, tag),
         "## Licences and attribution\n\n" + _body(LICENSES_DOC, repo_root, tag),

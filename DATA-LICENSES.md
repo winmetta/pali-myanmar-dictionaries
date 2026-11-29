@@ -1,12 +1,17 @@
-# Data Licenses & Provenance
+# Data Licenses, Formats & Provenance
 
 Repository build scripts, schemas, and `@winmetta/pali-text` code are licensed under the **MIT License** ([LICENSE](LICENSE)).
 
+## Release Assets & Formats
+
+- **`.db.zst` / `.jsonl.zst`:** Zstandard-compressed (`zstd -19`) release files. Download with `./scripts/download-release.sh` or `curl`, verify against `SHA256SUMS`, and decompress with `zstd -d <file>.zst`.
+- **`.db` (SQLite + FTS5):** Ready-to-query databases for apps and fast (`< 1 ms`) lookups (`pali-myanmar-master-pd.db` for `winmetta-pd-decision` & `CC0-1.0` only; `pali-myanmar-master.db` to also include `CC-BY-SA-4.0` OCR gap-fills).
+- **`.jsonl` (UTF-8 JSON Lines):** One JSON object per entry with expanded `senses`, `citations`, and `extra` fields for Python/Rust/Go/JS pipelines and custom imports.
+- **`Source code (zip)` / `Source code (tar.gz)`:** GitHub's automatic archive of the **Git repository** (scripts, schemas, tests, and docs only — **no** compiled `.db` or `.jsonl` dictionary data).
+
 Compiled dictionary datasets in GitHub Releases carry the upstream data licenses and attributions below:
 
-## 1. Public-Domain Decision (`winmetta-pd-decision`)
-
-The `pndaza` repositories and Google Drive exports carry no `LICENSE` file. On **2026-11-26**, Win Metta decided to treat the digitized traditional Theravāda dictionary texts from `pndaza` as public domain, while crediting `pndaza` and the original monastic/scholarly authors and digitizers wherever shipped:
+The `pndaza` repositories and Google Drive exports carry no `LICENSE` file and are treated as public domain (`winmetta-pd-decision`), based on the understanding that in the Theravāda tradition, monks and the Sangha are viewed as custodians preserving the Dhamma rather than "owners" selling intellectual property, while crediting `pndaza` and the original monastic/scholarly authors and digitizers wherever shipped:
 
 - `tipitaka-abhidhana-proofed` (`pndaza/tipitaka_pali.db` `book=1` + `pndaza/abidan_new.db`)
 - `u-hoke-sein` (`pndaza/tipitaka_pali.db` `book=2`; unverified PM3 enrichment is omitted by default)
@@ -21,7 +26,7 @@ The `pndaza` repositories and Google Drive exports carry no `LICENSE` file. On *
 - `u-hoke-sein-mep` (`pndaza/mep.db` + `pndaza/tipitaka_pali.db` `book=8`)
 - `pali-myanmar-master-pd.db` (`winmetta-pd-decision` & `CC0-1.0` rows only)
 
-## 2. CC BY-SA 4.0 + Required Attribution (`bthar-mx/tipitaka-abhidhana`)
+## 1. CC BY-SA 4.0 + Required Attribution (`bthar-mx/tipitaka-abhidhana`)
 
 Applies to the article segmentation, field structure, and romanization added by IEBH / BTHAR for OCR gap-fills in `tipitaka-abhidhana` (volumes `14c`, `20`, `21`, `24`, `25`, and missing entries in `4c` and `14b`) and `pali-myanmar-master.db`:
 
@@ -29,14 +34,14 @@ Applies to the article segmentation, field structure, and romanization added by 
 
 Each OCR row is explicitly tagged with `license_id = "CC-BY-SA-4.0"` and `extra.ocr_source = "bthar-mx"`.
 
-## 3. Auxiliary Lemmatizer Data (`CC0-1.0` & Permissive)
+## 2. Auxiliary Lemmatizer Data (`CC0-1.0` & Permissive)
 
 The `pali_lemmatizer` table in `pali-myanmar-master*.db` combines:
 
 - `freococo/pali-words-myanmar-script.jsonl` (`CC0-1.0`)
 - `tipitaka-pali-reader/tipitaka_pali.db` (`dpr_stem`, `dpr_breakup`)
 
-## 4. Excluded Sources
+## 3. Excluded Sources
 
 - **`digitalpalidictionary/dpd-db`:** Non-commercial license (`dpdict.net`); strictly excluded from all releases.
 - **`bksubhuti/Tipitaka-Pali-Projector` (`pm3`):** Upstream reuse rights are unverified; omitted from default `u-hoke-sein` and master releases.

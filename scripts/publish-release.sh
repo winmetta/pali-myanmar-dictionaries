@@ -58,7 +58,7 @@ main() {
     python3 "$(dirname "${BASH_SOURCE[0]}")/release-notes.py" "${dir}" >/dev/null
     local tag
     tag="$(release_tag "${dir}")"
-    for heading in "## Master databases: which one to download" "## Licences and attribution" "## Key version and package"; do
+    for heading in "## What to download" "## Master databases: which one to download" "## Licences and attribution" "## Key version and package"; do
         grep -qF "${heading}" "${dir}/RELEASE_NOTES.md" || {
             printf 'RELEASE_NOTES.md lacks "%s"\n' "${heading}" >&2
             return 1

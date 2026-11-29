@@ -45,6 +45,7 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertEqual(
             REQUIRED_HEADINGS,
             (
+                "## What to download",
                 "## Assets",
                 "## Master databases: which one to download",
                 "## Licences and attribution",

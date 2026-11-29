@@ -3,7 +3,7 @@
 set -euo pipefail
 
 readonly DEFAULT_REPO="winmetta/pali-myanmar-dictionaries"
-readonly DEFAULT_TAG="v0.1.0"
+readonly DEFAULT_TAG="v0.2.0"
 readonly DEFAULT_OUT="dist/release"
 
 usage() {
@@ -14,14 +14,14 @@ Usage:
   download-release.sh [flags]
 
 Flags:
-  -t, --tag TAG       Release tag to download (default: v0.1.0)
+  -t, --tag TAG       Release tag to download (default: v0.2.0)
   -o, --out DIR       Destination directory (default: dist/release)
   -a, --asset NAME    Specific asset to fetch (default: pali-myanmar-master-pd.db.zst)
   -d, --decompress    Decompress downloaded .zst archive with zstd
   -h, --help          Show this help message
 
 Examples:
-  $ ./scripts/download-release.sh --tag v0.1.0 --decompress
+  $ ./scripts/download-release.sh --tag v0.2.0 --decompress
   $ ./scripts/download-release.sh --asset pali-myanmar-master.db.zst -o /tmp/dicts
 EOF
 }

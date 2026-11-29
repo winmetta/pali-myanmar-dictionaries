@@ -1,10 +1,6 @@
 import { createInterface } from "node:readline";
-import {
-  toHeadwordNorm,
-  canonicalizeMyanmarSyllables,
-  myanmarToIast,
-  iastToMyanmar,
-} from "../dist/index.js";
+import { toHeadwordNorm, canonicalizeMyanmarSyllables } from "../dist/index.js";
+import { myanmarToIast, iastToMyanmar } from "../dist/translit.js";
 
 for await (const line of createInterface({ input: process.stdin })) {
   const text = JSON.parse(line);

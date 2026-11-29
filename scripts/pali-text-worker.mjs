@@ -1,6 +1,7 @@
 // JSON Lines adapter for the in-repository builder. Package code stays browser compatible.
 import { createInterface } from "node:readline";
-import { myanmarToIast, toHeadwordNorm } from "@winmetta/pali-text";
+import { toHeadwordNorm } from "@winmetta/pali-text";
+import { myanmarToIast } from "@winmetta/pali-text/translit";
 
 for await (const line of createInterface({ input: process.stdin })) {
   const word = JSON.parse(line);

@@ -14,6 +14,12 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SQLITE_SCHEMA_PATH = REPO_ROOT / "schemas" / "sqlite-schema.sql"
 MASTER_EXTRA_SCHEMA_PATH = REPO_ROOT / "schemas" / "master-extra-schema.sql"
 
+# Version of the loose headword key (`headword_norm`). It must equal HEADWORD_KEY_VERSION in
+# packages/pali-text/src/index.ts (a test enforces this). A change to the key's behaviour bumps it
+# and needs regenerated datasets; clients refuse data built with another version.
+HEADWORD_KEY_VERSION = 1
+SCHEMA_VERSION = 2
+
 VALID_ENTRY_TYPES = frozenset(
     {"pali_term", "pali_root", "topic", "story", "index_ref", "myanmar_term"}
 )
@@ -66,7 +72,21 @@ def init_sqlite_db(
     conn.executescript(SQLITE_SCHEMA_PATH.read_text(encoding="utf-8"))
     if include_master_tables:
         conn.executescript(MASTER_EXTRA_SCHEMA_PATH.read_text(encoding="utf-8"))
+    stamp_meta(conn)
     return conn
+
+
+def stamp_meta(conn: sqlite3.Connection) -> None:
+    """Record the key and schema versions in the `meta` table (created if missing, idempotent)."""
+    conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    conn.executemany(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)",
+        [
+            ("headword_key_version", str(HEADWORD_KEY_VERSION)),
+            ("schema_version", str(SCHEMA_VERSION)),
+        ],
+    )
+    conn.commit()
 
 
 def compute_content_hash(

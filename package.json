@@ -6,6 +6,6 @@
   ],
   "scripts": {
     "test:pali-text": "npm run build:pali-text && node --test packages/pali-text/test/*.test.ts",
-    "build:pali-text": "node packages/pali-text/build.mjs"
+    "build:pali-text": "npm run build -w @winmetta/pali-text"
   }
 }

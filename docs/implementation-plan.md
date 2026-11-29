@@ -222,6 +222,21 @@ package release.
    and JSONL outputs, including exact, loose and IAST lookup cases, and verify that
    the platform uses the matching package and dataset versions.
 
+**Release status (2026-11-28, v0.2.0):** R1–R4 are done for the first
+consumer. The package has the `.`, `./translit` and `./sinhala` entry points, a
+`HEADWORD_KEY_VERSION` (1), a pinned `tsc` build (TypeScript 7.0.2) and `.d.ts`
+files, and every release attaches its `npm pack` tarball with its integrity hash
+in `manifest.json`; CI packs it, installs it into an empty project and checks
+the browser entry points against a size budget. The key version is in each
+database's `meta` table and in the manifest, and the golden vectors are
+`schemas/headword-key-vectors.json` (checked by `scripts/gen-key-vectors.py
+--check`). The lookup shards are built by `scripts/build-shards.py`, described in
+[shards.md](shards.md), and keyed by the loose key; the measured sizes settled
+that open question. Still open: the tolerant canonicalizer R3 lives in the
+platform's `@winmetta/myanmar-input` for now, a browser-runtime check of the
+entry point (item 2), the `myanmar-convert` distribution (item 3) and
+publishing to the npm registry (item 4).
+
 #### Consumer requirements (added 2026-11-27 from the `winmetta-platform` design)
 
 `winmetta-platform` will consume this package from two places: the Pāḷi

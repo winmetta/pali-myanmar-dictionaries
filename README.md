@@ -60,8 +60,25 @@ Before compiling the unified master database (`pali-myanmar-master.db`), each pr
 
 Compiled `.db` and `.jsonl` files are **not** stored in plain Git commits or Git LFS:
 
-- **Primary distribution — GitHub Releases:** versioned Zstandard-compressed assets (`<source_id>.db.zst`, `<source_id>.jsonl.zst`, `pali-myanmar-master.db.zst`, and `SHA256SUMS`) attached to tagged releases on this repository (free, unmetered public downloads, immutable version URLs, up to 2 GiB per asset).
+- **Primary distribution — GitHub Releases:** versioned Zstandard-compressed assets (`<source_id>.db.zst`, `<source_id>.jsonl.zst`, `pali-myanmar-master.db.zst`, `pali-myanmar-master-pd.db.zst`, `manifest.json`, and `SHA256SUMS`) attached to tagged releases on this repository (free, unmetered public downloads, immutable version URLs, up to 2 GiB per asset).
 - **Why not Git LFS or Google Drive?** Git LFS bills/throttles the repository owner's monthly bandwidth quota whenever external users clone a public repository, and Google Drive injects HTML virus-scan confirmation pages and 24-hour download rate limits on files over 100 MB. See [docs/implementation-plan.md §6](docs/implementation-plan.md#6-large-file-storage--distribution-decision) for the full comparison.
+
+### Release Formats & When to Use Them
+
+| File / Asset                                             | What It Is                                                                                                                                                                     | When & How to Use                                                                                                                                       |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `*.db.zst` / `*.jsonl.zst`                               | Zstandard-compressed (`zstd -19`) release archives of the compiled `.db` and `.jsonl` files.                                                                                   | Download from GitHub Releases and verify against `SHA256SUMS`, then unpack with `zstd -d <file>.zst` or `./scripts/download-release.sh --decompress`.   |
+| `<source_id>.db` / `pali-myanmar-master*.db`             | Ready-to-query SQLite database with B-tree indexes (`headword`, `headword_norm`, `headword_iast`), FTS5 (`entries_fts`), and `pali_lemmatizer` (in master DBs).                | Use for offline desktop/mobile/web apps, CLI tools, or fast (`< 1 ms`) dictionary lookups without writing your own parser or indexer.                   |
+| `<source_id>.jsonl`                                      | UTF-8 JSON Lines export (one entry per line, sorted deterministically, with `senses`, `citations`, and `extra` expanded as native JSON).                                       | Use for Python/Rust/Go/JS data pipelines, NLP/ML workflows, Hugging Face datasets, or custom search/database imports.                                   |
+| `pali-myanmar-master-pd.db` vs. `pali-myanmar-master.db` | Two compiled master variants: `-pd` includes only `winmetta-pd-decision` & `CC0-1.0` rows (`387,137` entries); `master` adds `CC-BY-SA-4.0` OCR gap-fills (`426,380` entries). | Pick `-pd` for permissive/public-domain-only apps; pick `master` when full 29-volume `tipitaka-abhidhana` coverage is needed (with CC BY-SA 4.0 terms). |
+| `Source code (zip)` / `Source code (tar.gz)`             | GitHub's automatic archive of the **Git repository at the release tag** (ETL scripts, schemas, `@winmetta/pali-text`, tests, and docs).                                        | Download only if you want the build code/schemas (`< 1 MB`); it contains **no** compiled `.db` or `.jsonl` dictionary data.                             |
+
+Quick download & verify example:
+
+```bash
+./scripts/download-release.sh --tag v0.1.0 --asset pali-myanmar-master-pd.db.zst --decompress
+sqlite3 dist/release/pali-myanmar-master-pd.db "SELECT source_id, headword, definition_text FROM entries WHERE headword = 'ဓမ္မ';"
+```
 
 ---
 

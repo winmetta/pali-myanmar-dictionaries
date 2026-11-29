@@ -1,5 +1,5 @@
 import { createInterface } from "node:readline";
-import { iastToMyanmar, myanmarToIast } from "../dist/index.js";
+import { iastToMyanmar, myanmarToIast } from "../dist/translit.js";
 
 for await (const line of createInterface({ input: process.stdin })) {
   const [headword, iast] = JSON.parse(line);

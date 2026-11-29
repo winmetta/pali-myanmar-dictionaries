@@ -1,17 +1,34 @@
 {
   "name": "@winmetta/pali-text",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Myanmar-script Pāḷi text helpers: normalization, the loose headword key, and transliteration",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./src/index.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./translit": {
+      "types": "./dist/translit.d.ts",
+      "default": "./dist/translit.js"
+    },
+    "./sinhala": {
+      "types": "./dist/sinhala.d.ts",
+      "default": "./dist/sinhala.js"
     }
   },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  },
   "license": "MIT",
+  "repository": "github:winmetta/pali-myanmar-dictionaries",
   "files": [
-    "dist",
-    "src"
-  ]
+    "dist"
+  ],
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
 }

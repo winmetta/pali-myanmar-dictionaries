@@ -28,7 +28,8 @@ test("normalizes canonical and loose Myanmar forms", () => {
 });
 
 test("transliterates reference words in both directions", async () => {
-  const { iastToMyanmar, myanmarToIast } = await import("../dist/index.js");
+  const { iastToMyanmar, myanmarToIast } =
+    await import("../dist/translit.js");
   for (const [myanmar, iast] of [
     ["ဗုဒ္ဓ", "buddha"],
     ["သင်္ခါရ", "saṅkhāra"],
@@ -43,7 +44,7 @@ test("transliterates reference words in both directions", async () => {
 
 test("transliterates Sinhala Pāḷi in both directions", async () => {
   const { sinhalaToMyanmar, myanmarToSinhala } =
-    await import("../dist/index.js");
+    await import("../dist/sinhala.js");
   for (const [sinhala, myanmar] of [
     ["බුද්ධ", "ဗုဒ္ဓ"],
     ["සඞ්ඛාර", "သင်္ခါရ"],
@@ -53,4 +54,19 @@ test("transliterates Sinhala Pāḷi in both directions", async () => {
     assert.equal(myanmarToSinhala(myanmar), sinhala);
   }
   assert.equal(sinhalaToMyanmar("සංඝ", { vocabulary: new Set(["သံဃ"]) }), "သံဃ");
+});
+
+test("headword key matches the golden vectors from the Python oracle", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { HEADWORD_KEY_VERSION } = await import("../dist/index.js");
+  const file = JSON.parse(
+    await readFile(
+      new URL("../../../schemas/headword-key-vectors.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  assert.equal(file.keyVersion, HEADWORD_KEY_VERSION);
+  assert.ok(file.vectors.length > 50);
+  for (const { input, key } of file.vectors)
+    assert.equal(toHeadwordNorm(input), key, input);
 });

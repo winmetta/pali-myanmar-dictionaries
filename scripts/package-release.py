@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from pali_myanmar_dicts.release_notes import write_notes  # noqa: E402
 from pali_myanmar_dicts.schema import (  # noqa: E402
     HEADWORD_KEY_VERSION,
     SCHEMA_VERSION,
@@ -253,6 +254,14 @@ def main() -> int:
             extras=ReleaseExtras(pali_text_tarball=tarball, shards_dir=shards_dir),
         )
     print(f"Packaged {len(manifest['assets'])} assets into {args.output_dir}")
+    try:
+        print(f"Wrote {write_notes(args.output_dir, repo_root)}")
+    except ValueError as error:
+        print(
+            f"error: {error}\nFix the docs, then run scripts/release-notes.py {args.output_dir}",
+            file=sys.stderr,
+        )
+        return 1
     return 0
 
 

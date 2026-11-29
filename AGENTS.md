@@ -7,7 +7,7 @@ Read [README.md](README.md) for the public overview and [docs/implementation-pla
 ## 1. Repository Layout
 
 - `docs/implementation-plan.md`: authoritative source catalog, schema design, deduplication rules, storage decision, and implementation stages (Stages 0–7).
-- `.cache/pali-dictionary/`: **gitignored** local cache (`~6.2 GB`) holding raw upstream SQLite databases, JSONL corpora, CSVs, and JS dumps downloaded for extraction. Read `.cache/pali-dictionary/AGENTS.md` (when present locally) for download URLs and raw table notes. **Never commit `.cache/` or force-add raw upstream archives.**
+- `.cache/pali-dictionary/`: **gitignored** local cache (`~6.2 GB`) holding raw upstream SQLite databases, JSONL corpora, CSVs, and JS dumps downloaded for extraction. See [docs/cache-sources.md](docs/cache-sources.md) and [schemas/cache-manifest.json](schemas/cache-manifest.json) for all upstream download URLs and checksums, and run `./scripts/fetch-cache.sh` followed by `python3 scripts/verify-cache.py` to re-populate missing files. **Never commit `.cache/` or force-add raw upstream archives.**
 - `dist/` (planned, gitignored): compiled per-source `.db` / `.jsonl` outputs and `pali-myanmar-master.db`, published via **GitHub Releases** (compressed with Zstandard `.zst`) rather than plain Git or Git LFS.
 - `scripts/` / `src/` (Stages 0–6): reproducible extraction, Zawgyi/Sinhala/Roman-to-Unicode conversion, validation, and SQLite/FTS5 build scripts.
 

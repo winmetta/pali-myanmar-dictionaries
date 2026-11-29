@@ -2,7 +2,7 @@
 
 | Field     | Value                                                                                                                                                                                               |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status    | Stages 0–4 complete; Stage 5 topical, story, concordance, and reverse dictionaries built and validated (`stage5-v1`); ready for Stage 6.                                                            |
+| Status    | Stages 0–5 complete; Stage 6 master databases & `pali_lemmatizer` built and validated (`stage6-v1`); ready for Stage 7 (release packaging).                                                         |
 | Scope     | Extract, normalize to Myanmar Unicode, deduplicate, and package 11 Pāḷi–Myanmar / Buddhist reference sources into per-source SQLite + JSONL datasets and one compiled master SQLite + FTS5 database |
 | Raw cache | `.cache/pali-dictionary/` (`~6.2 GB`, gitignored)                                                                                                                                                   |
 
@@ -531,6 +531,17 @@ must travel with the data it indexes.
     2. `pali-myanmar-master-pd.db` (`winmetta-pd-decision` & `CC0-1.0` rows only).
   - Golden query test suite verifying exact lookup, loose/unstacked lookup, Roman IAST lookup, inflected Pāḷi lookup, and multi-book attribution ordering (`VACUUM` + `ANALYZE` + `PRAGMA integrity_check`).
 - **Exit criteria:** Sub-10ms local lookup latency across ~350k+ rows; all golden tests pass.
+
+  **Build status (2026-11-28):** `scripts/build-master.py` and `scripts/validate-master.py`
+  (`dist/stage6-v1`) compiled, vacuumed, analyzed, and validated both master databases:
+  - `pali-myanmar-master.db`: `11` sources, `32` volumes, `426,380` entries, `1,354,213`
+    `pali_lemmatizer` rows (`dpr_stem`, `dpr_breakup`, `freococo`); golden query latencies
+    `0.02–0.07 ms` (exact, loose, IAST, lemmatizer, FTS5).
+  - `pali-myanmar-master-pd.db`: `11` sources, `32` volumes, `387,137` entries
+    (`winmetta-pd-decision` & `CC0-1.0` only), `1,354,213` `pali_lemmatizer` rows;
+    golden query latencies `0.01–0.09 ms`.
+  - `tests/test_stage6.py` verifies variant license filtering, lemmatizer population,
+    FTS5 indexing, and `PRAGMA integrity_check`.
 
 ### Stage 7: Release Packaging, Documentation & Checksums
 

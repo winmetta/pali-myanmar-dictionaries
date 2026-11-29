@@ -7,7 +7,13 @@ Maintained by [Win Metta](https://winmetta.org/about/) so anyone building an off
 - **Implementation & schema specification:** [docs/implementation-plan.md](docs/implementation-plan.md)
 - **Research & upstream audit:** [`Pali-Myanmar-Dictionary-Research`](https://github.com/winmetta/winmetta-platform/wiki/Pali-Myanmar-Dictionary-Research) (in `winmetta-platform` wiki)
 
-The shared `@winmetta/pali-text` package and Stage 2 builder are experimental.
+Every database carries a `meta` table with `headword_key_version` (the version
+of the loose lookup key behind `headword_norm`) and `schema_version`; the manifest
+repeats them. A client built for another key version must stop and report it
+instead of silently missing entries. The `@winmetta/pali-text` package (its
+`.`, `./translit` and `./sinhala` entry points) is released as a tarball beside the
+datasets, and `schemas/headword-key-vectors.json` holds the golden key vectors made
+by the Python oracle. The Stage 2 builder is experimental.
 To prepare the workspace for local tests or builds, run `npm ci` and then
 `npm run build:pali-text`. Run `npm run test:pali-text` and
 `PYTHONPATH=src python3 -m unittest discover -s tests -v` for the tests. The
@@ -71,12 +77,14 @@ Compiled `.db` and `.jsonl` files are **not** stored in plain Git commits or Git
 | `<source_id>.db` / `pali-myanmar-master*.db`                                         | Ready-to-query SQLite database with B-tree indexes (`headword`, `headword_norm`, `headword_iast`), FTS5 (`entries_fts`), and `pali_lemmatizer` (in master DBs).                | Use for offline desktop/mobile/web apps, CLI tools, or fast (`< 1 ms`) dictionary lookups without writing your own parser or indexer.                   |
 | `<source_id>.jsonl`                                                                  | UTF-8 JSON Lines export (one entry per line, sorted deterministically, with `senses`, `citations`, and `extra` expanded as native JSON).                                       | Use for Python/Rust/Go/JS data pipelines, NLP/ML workflows, Hugging Face datasets, or custom search/database imports.                                   |
 | [`pali-myanmar-master-pd.db` vs. `pali-myanmar-master.db`](docs/master-databases.md) | Two compiled master variants: `-pd` includes only `winmetta-pd-decision` & `CC0-1.0` rows (`387,137` entries); `master` adds `CC-BY-SA-4.0` OCR gap-fills (`426,380` entries). | Pick `-pd` for permissive/public-domain-only apps; pick `master` when full 29-volume `tipitaka-abhidhana` coverage is needed (with CC BY-SA 4.0 terms). |
+| `pali-lookup-shards.tar.zst`                                                         | The master database split by the loose headword key into about 8,800 small JSON files plus `index.json` and `sources.json` ([docs/shards.md](docs/shards.md)).                 | Serve the files from a CDN for browser lookups without a server; decompress, then upload the `s/` folder and the two index files.                       |
+| `winmetta-pali-text-<version>.tgz`                                                   | The `@winmetta/pali-text` package (`npm pack`): normalization, `HEADWORD_KEY_VERSION`, the loose key and transliteration. Its integrity hash is in `manifest.json`.            | Pin it in a consumer's lockfile by URL and integrity (no registry account); it must match `headword_key_version` in the datasets.                       |
 | `Source code (zip)` / `Source code (tar.gz)`                                         | GitHub's automatic archive of the **Git repository at the release tag** (ETL scripts, schemas, `@winmetta/pali-text`, tests, and docs).                                        | Download only if you want the build code/schemas (`< 1 MB`); it contains **no** compiled `.db` or `.jsonl` dictionary data.                             |
 
 Quick download & verify example:
 
 ```bash
-./scripts/download-release.sh --tag v0.1.0 --asset pali-myanmar-master-pd.db.zst --decompress
+./scripts/download-release.sh --tag v0.2.0 --asset pali-myanmar-master-pd.db.zst --decompress
 sqlite3 dist/release/pali-myanmar-master-pd.db "SELECT source_id, headword, definition_text FROM entries WHERE headword = 'ဓမ္မ';"
 ```
 

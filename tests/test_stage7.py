@@ -60,3 +60,51 @@ class Stage7Tests(unittest.TestCase):
                 check=True,
             )
             self.assertEqual(decompressed.read_bytes(), jsonl.read_bytes())
+
+    def test_package_release_adds_key_version_tarball_and_shards(self) -> None:
+        import importlib.util
+        import json
+
+        spec = importlib.util.spec_from_file_location(
+            "package_release",
+            Path(__file__).resolve().parents[1] / "scripts" / "package-release.py",
+        )
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            db = root / "sample.db"
+            with closing(sqlite3.connect(db)) as conn:
+                conn.execute("CREATE TABLE entries (headword TEXT, license_id TEXT)")
+                conn.commit()
+            shards = root / "shards"
+            (shards / "s").mkdir(parents=True)
+            (shards / "s" / "1000.json").write_text("{}", encoding="utf-8")
+            (shards / "index.json").write_text(
+                json.dumps({"shards": 1, "entries": 0, "headwords": 0}), encoding="utf-8"
+            )
+            tarball = root / "winmetta-pali-text-9.9.9.tgz"
+            tarball.write_bytes(b"not really a tarball")
+
+            out = root / "release"
+            manifest = mod.package_release(
+                artifacts=[db],
+                output_dir=out,
+                version_tag="v9",
+                repo_root=Path(__file__).resolve().parents[1],
+                extras=mod.ReleaseExtras(pali_text_tarball=tarball, shards_dir=shards),
+            )
+            self.assertEqual(manifest["headword_key_version"], 1)
+            self.assertIn("pali-lookup-shards.tar.zst", manifest["assets"])
+            pali_text = manifest["pali_text"]
+            self.assertEqual(pali_text["tarball"], tarball.name)
+            self.assertTrue(pali_text["integrity"].startswith("sha512-"))
+            self.assertTrue((out / tarball.name).is_file())
+            self.assertIn(tarball.name, (out / "SHA256SUMS").read_text(encoding="utf-8"))
+            with closing(sqlite3.connect(db)) as conn:
+                value = conn.execute(
+                    "SELECT value FROM meta WHERE key = 'headword_key_version'"
+                ).fetchone()
+            self.assertEqual(value[0], "1")

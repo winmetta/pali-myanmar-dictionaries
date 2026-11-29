@@ -4,12 +4,29 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
+import shutil
 import sqlite3
 import subprocess
+import sys
+import tarfile
+import tempfile
 from contextlib import closing
+from dataclasses import dataclass
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from pali_myanmar_dicts.schema import (  # noqa: E402
+    HEADWORD_KEY_VERSION,
+    SCHEMA_VERSION,
+    stamp_meta,
+)
+from pali_myanmar_dicts.shards import build_shards  # noqa: E402
+
+SHARDS_ARCHIVE = "pali-lookup-shards.tar"
 
 DEFAULT_ARTIFACTS = (
     Path("dist/stage2-release-v1/u-hoke-sein.db"),
@@ -57,48 +74,123 @@ def _db_stats(db_path: Path) -> dict[str, object]:
         return {"entries": entries, "headwords": headwords, "licenses": licenses}
 
 
+@dataclass(frozen=True)
+class ReleaseExtras:
+    """Files published beside the datasets: the `npm pack` tarball and the lookup shards."""
+
+    pali_text_tarball: Path | None = None
+    shards_dir: Path | None = None
+
+
+def _git_commit(repo_root: Path) -> str | None:
+    result = subprocess.run(
+        ["git", "-C", str(repo_root), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.stdout.strip() or None if result.returncode == 0 else None
+
+
+def _integrity(path: Path) -> str:
+    """The npm `integrity` value (sha512, base64) a consumer's lockfile pins."""
+    digest = hashlib.sha512(path.read_bytes()).digest()
+    return "sha512-" + base64.b64encode(digest).decode("ascii")
+
+
+def _stamp(db_path: Path) -> None:
+    with closing(sqlite3.connect(db_path)) as conn:
+        stamp_meta(conn)
+
+
+def _tar_shards(shards_dir: Path, destination: Path) -> Path:
+    archive = destination / SHARDS_ARCHIVE
+    with tarfile.open(archive, "w") as tar:
+        for path in sorted(shards_dir.rglob("*")):
+            if path.is_file():
+                tar.add(path, arcname=str(path.relative_to(shards_dir)), recursive=False)
+    return archive
+
+
+def _compress(src: Path, output_dir: Path) -> dict[str, object]:
+    zst_path = output_dir / f"{src.name}.zst"
+    subprocess.run(["zstd", "-19", "--force", "-q", "-o", str(zst_path), str(src)], check=True)
+    info: dict[str, object] = {
+        "raw_bytes": src.stat().st_size,
+        "raw_sha256": _sha256(src),
+        "zst_bytes": zst_path.stat().st_size,
+        "zst_sha256": _sha256(zst_path),
+    }
+    if src.suffix == ".db":
+        info.update(_db_stats(src))
+    return info
+
+
+def _pali_text_manifest(
+    repo_root: Path, tarball: Path | None, output_dir: Path
+) -> dict[str, object]:
+    package = json.loads((repo_root / "packages/pali-text/package.json").read_text("utf-8"))
+    meta: dict[str, object] = {
+        "version": package["version"],
+        "headword_key_version": HEADWORD_KEY_VERSION,
+        "git_commit": _git_commit(repo_root),
+    }
+    if tarball is not None:
+        shutil.copy2(tarball, output_dir / tarball.name)
+        meta.update(
+            {
+                "tarball": tarball.name,
+                "tarball_sha256": _sha256(tarball),
+                "integrity": _integrity(tarball),
+            }
+        )
+    return meta
+
+
 def package_release(
     *,
     artifacts: list[Path],
     output_dir: Path,
     version_tag: str,
     repo_root: Path,
+    extras: ReleaseExtras | None = None,
 ) -> dict[str, object]:
     """Compress artifacts with `zstd -19` and write `manifest.json` and `SHA256SUMS`."""
+    extras = extras or ReleaseExtras()
     output_dir.mkdir(parents=True, exist_ok=True)
-    pali_text_pkg = repo_root / "packages/pali-text/package.json"
-    pali_text_dist = repo_root / "packages/pali-text/dist/index.js"
-    pali_text_meta = {
-        "version": json.loads(pali_text_pkg.read_text(encoding="utf-8"))["version"],
-        "compiled_sha256": _sha256(pali_text_dist) if pali_text_dist.is_file() else None,
-    }
-
     assets: dict[str, dict[str, object]] = {}
     checksum_lines: list[str] = []
 
-    for src in artifacts:
-        if not src.is_file():
-            raise FileNotFoundError(f"Missing release artifact: {src}")
-        zst_name = f"{src.name}.zst"
-        zst_path = output_dir / zst_name
-        subprocess.run(
-            ["zstd", "-19", "--force", "-q", "-o", str(zst_path), str(src)],
-            check=True,
-        )
-        zst_hash = _sha256(zst_path)
-        info: dict[str, object] = {
-            "raw_bytes": src.stat().st_size,
-            "raw_sha256": _sha256(src),
-            "zst_bytes": zst_path.stat().st_size,
-            "zst_sha256": zst_hash,
-        }
-        if src.suffix == ".db":
-            info.update(_db_stats(src))
-        assets[zst_name] = info
-        checksum_lines.append(f"{zst_hash}  {zst_name}")
+    sources = list(artifacts)
+    with tempfile.TemporaryDirectory() as scratch:
+        if extras.shards_dir is not None:
+            sources.append(_tar_shards(extras.shards_dir, Path(scratch)))
+        for src in sources:
+            if not src.is_file():
+                raise FileNotFoundError(f"Missing release artifact: {src}")
+            if src.suffix == ".db":
+                _stamp(src)
+            info = _compress(src, output_dir)
+            assets[f"{src.name}.zst"] = info
+            checksum_lines.append(f"{info['zst_sha256']}  {src.name}.zst")
+        if extras.shards_dir is not None:
+            index = json.loads((extras.shards_dir / "index.json").read_text("utf-8"))
+            assets[f"{SHARDS_ARCHIVE}.zst"].update(
+                {
+                    "shards": index["shards"],
+                    "entries": index["entries"],
+                    "headwords": index["headwords"],
+                }
+            )
+
+    pali_text_meta = _pali_text_manifest(repo_root, extras.pali_text_tarball, output_dir)
+    if extras.pali_text_tarball is not None:
+        checksum_lines.append(f"{pali_text_meta['tarball_sha256']}  {pali_text_meta['tarball']}")
 
     manifest = {
         "release": version_tag,
+        "headword_key_version": HEADWORD_KEY_VERSION,
+        "schema_version": SCHEMA_VERSION,
         "pali_text": pali_text_meta,
         "assets": assets,
     }
@@ -113,18 +205,53 @@ def package_release(
     return manifest
 
 
+def _pack_pali_text(repo_root: Path, destination: Path) -> Path:
+    """Build the package and write its `npm pack` tarball into `destination`."""
+    result = subprocess.run(
+        [
+            "npm",
+            "pack",
+            "-w",
+            "@winmetta/pali-text",
+            "--pack-destination",
+            str(destination),
+            "--json",
+        ],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return destination / json.loads(result.stdout)[0]["filename"]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tag", default="v0.1.0")
-    parser.add_argument("--output-dir", type=Path, default=Path("dist/release-v0.1.0"))
+    parser.add_argument("--tag", default="v0.2.0")
+    parser.add_argument("--output-dir", type=Path, default=Path("dist/release-v0.2.0"))
+    parser.add_argument(
+        "--shards-from",
+        type=Path,
+        default=Path("dist/stage6-v1/pali-myanmar-master.db"),
+        help="master database the lookup shards are built from",
+    )
     args = parser.parse_args()
     repo_root = Path(__file__).resolve().parents[1]
-    manifest = package_release(
-        artifacts=[repo_root / p for p in DEFAULT_ARTIFACTS],
-        output_dir=args.output_dir,
-        version_tag=args.tag,
-        repo_root=repo_root,
-    )
+    artifacts = [repo_root / p for p in DEFAULT_ARTIFACTS]
+    for artifact in artifacts:
+        if artifact.suffix == ".db" and artifact.is_file():
+            _stamp(artifact)  # shards require the key version in the database
+    with tempfile.TemporaryDirectory() as scratch:
+        tarball = _pack_pali_text(repo_root, Path(scratch))
+        shards_dir = Path(scratch) / "shards"
+        build_shards(repo_root / args.shards_from, shards_dir)
+        manifest = package_release(
+            artifacts=artifacts,
+            output_dir=args.output_dir,
+            version_tag=args.tag,
+            repo_root=repo_root,
+            extras=ReleaseExtras(pali_text_tarball=tarball, shards_dir=shards_dir),
+        )
     print(f"Packaged {len(manifest['assets'])} assets into {args.output_dir}")
     return 0
 

@@ -28,3 +28,12 @@ Read [README.md](README.md) for the public overview and [docs/implementation-pla
     - **Non-commercial (`digitalpalidictionary/dpd-db`):** DPD is non-commercial (`dpdict.net`); do not mix DPD English definitions into public-domain/MIT builds without explicit license separation.
 - **No binary bloat in Git history:** keep `.db`, `.sqlite`, and bulk `.jsonl` files out of Git commits (and out of Git LFS, whose monthly bandwidth quota breaks public clones when exhausted). Publish versioned `.zst` archives to **GitHub Releases** with `SHA256SUMS`.
 - **Tooling & commits:** use `mise` (never `nvm`), Conventional Commits, and run the `local-change-review` skill before every commit.
+
+## 3. Releases
+
+A release is built and published only through the scripts, so its notes always carry the master-database comparison, the licences and the key version:
+
+1. `python3 scripts/package-release.py --tag vX.Y.Z` compresses the datasets, builds the lookup shards and the `@winmetta/pali-text` tarball, writes `manifest.json` and `SHA256SUMS`, then writes `RELEASE_NOTES.md` from `docs/master-databases.md`, `DATA-LICENSES.md` and the manifest.
+2. If it stops with "is out of date", the docs quote numbers (entry counts, sizes) that differ from the data. Update them, then run `python3 scripts/release-notes.py <release-dir>`. Never edit `RELEASE_NOTES.md` by hand or bypass the check.
+3. `scripts/publish-release.sh [--draft] <release-dir>` verifies the checksums and the required sections and creates the GitHub Release. Do not create a release any other way. Publishing is a production change: get the user's explicit approval first.
+4. A new section the notes must always carry goes into `REQUIRED_HEADINGS` in `src/pali_myanmar_dicts/release_notes.py`; a test pins that list.

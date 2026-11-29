@@ -1,10 +1,10 @@
 # Implementation Plan: `pali-myanmar-dictionaries`
 
-| Field     | Value                                                                                                                                                                                               |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status    | Stages 0–5 complete; Stage 6 master databases & `pali_lemmatizer` built and validated (`stage6-v1`); ready for Stage 7 (release packaging).                                                         |
-| Scope     | Extract, normalize to Myanmar Unicode, deduplicate, and package 11 Pāḷi–Myanmar / Buddhist reference sources into per-source SQLite + JSONL datasets and one compiled master SQLite + FTS5 database |
-| Raw cache | `.cache/pali-dictionary/` (`~6.2 GB`, gitignored)                                                                                                                                                   |
+| Field     | Value                                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Status    | Stages 0–6 complete; Stage 7 release artifacts packaged and verified locally (`dist/release-v0.1.0`, 26 `.zst` assets + `SHA256SUMS` + `manifest.json`), ready for `gh release create v0.1.0` upon approval. |
+| Scope     | Extract, normalize to Myanmar Unicode, deduplicate, and package 11 Pāḷi–Myanmar / Buddhist reference sources into per-source SQLite + JSONL datasets and one compiled master SQLite + FTS5 database          |
+| Raw cache | `.cache/pali-dictionary/` (`~6.2 GB`, gitignored)                                                                                                                                                            |
 
 ---
 
@@ -549,6 +549,14 @@ must travel with the data it indexes.
   - Compress every `<source_id>.db`, `<source_id>.jsonl`, and `pali-myanmar-master*.db` with `zstd -19` (`.zst`), generate `SHA256SUMS` and `manifest.json` (row counts, byte sizes, SHA-256, license per file, and the exact `pali-text` version and artifact identity used), and write `DATA-LICENSES.md`.
   - Publish `v0.1.0` via `gh release create` on `winmetta/pali-myanmar-dictionaries` with a small helper script (`scripts/download-release.sh`) for downstream apps (including `winmetta-platform`).
 - **Exit criteria:** Clean download + checksum verification from public GitHub Release URLs without authentication.
+
+  **Packaging status (2026-11-28):** `scripts/package-release.py` compressed all 26
+  datasets (11 per-source `.db`/`.jsonl`, `tipitaka-abhidhana-proofed.{db,jsonl}`, and
+  both master `.db` variants) with `zstd -19` into `dist/release-v0.1.0/`, generated
+  `manifest.json` and `SHA256SUMS` (27 checksums verified via `shasum -a 256 -c`),
+  documented data licenses in `DATA-LICENSES.md`, and added `scripts/download-release.sh`
+  (checked with `bash -n`, `shellcheck`, and `shfmt`). Publishing `v0.1.0` via
+  `gh release create` awaits explicit maintainer approval.
 
 ---
 

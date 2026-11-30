@@ -99,9 +99,25 @@ def _integrity(path: Path) -> str:
     return "sha512-" + base64.b64encode(digest).decode("ascii")
 
 
+def _already_stamped(conn: sqlite3.Connection) -> bool:
+    try:
+        rows = dict(conn.execute("SELECT key, value FROM meta"))
+    except sqlite3.OperationalError:
+        return False
+    return rows.get("headword_key_version") == str(HEADWORD_KEY_VERSION) and rows.get(
+        "schema_version"
+    ) == str(SCHEMA_VERSION)
+
+
 def _stamp(db_path: Path) -> None:
+    """Stamp the versions, but never rewrite a file that already has them.
+
+    Even an identical write changes SQLite's file header, so re-stamping on every run made the
+    compressed size and checksum differ between two builds of the same data.
+    """
     with closing(sqlite3.connect(db_path)) as conn:
-        stamp_meta(conn)
+        if not _already_stamped(conn):
+            stamp_meta(conn)
 
 
 def _tar_shards(shards_dir: Path, destination: Path) -> Path:

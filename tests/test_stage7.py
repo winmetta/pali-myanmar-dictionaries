@@ -108,3 +108,23 @@ class Stage7Tests(unittest.TestCase):
                     "SELECT value FROM meta WHERE key = 'headword_key_version'"
                 ).fetchone()
             self.assertEqual(value[0], "1")
+
+    def test_stamping_twice_leaves_the_file_byte_for_byte_the_same(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "package_release",
+            Path(__file__).resolve().parents[1] / "scripts" / "package-release.py",
+        )
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "a.db"
+            with closing(sqlite3.connect(db)) as conn:
+                conn.execute("CREATE TABLE entries (id INTEGER)")
+                conn.commit()
+            mod._stamp(db)
+            first = hashlib.sha256(db.read_bytes()).hexdigest()
+            mod._stamp(db)
+            self.assertEqual(hashlib.sha256(db.read_bytes()).hexdigest(), first)

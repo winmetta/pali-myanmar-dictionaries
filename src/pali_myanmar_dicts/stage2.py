@@ -44,7 +44,7 @@ class Source:
 
 
 SOURCES = (
-    Source("u-hoke-sein", "ပဒတ္ထမဉ္ဇူသာ ပါဠိ-မြန်မာ အဘိဓာန်", "ဦးဟုတ်စိန်", "lexicon", 2, 60782),
+    Source("u-hoke-sein", "ဦးဟုတ်စိန် ပဒတ္ထမဉ္ဇူသာ ပါဠိ-မြန်မာ အဘိဓာန်", "ဦးဟုတ်စိန်", "lexicon", 2, 60782),
     Source("dhatuattha-pankone", "ဓာတွတ္ထပန်းကုံး", "အရှင်ကုမာရ", "dhatu_root", 3, 11086),
     Source("pali-dhatu-abhidhana", "ပါဠိဓာတ်အဘိဓာန်", "ဆရာဉာဏ်", "dhatu_root", 4, 1894),
 )

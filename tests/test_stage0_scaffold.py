@@ -31,7 +31,7 @@ class Stage0SchemaTests(unittest.TestCase):
             """,
             (
                 "u-hoke-sein",
-                "ပဒတ္ထမဉ္ဇူသာ ပါဠိ-မြန်မာ အဘိဓာန်",
+                "ဦးဟုတ်စိန် ပဒတ္ထမဉ္ဇူသာ ပါဠိ-မြန်မာ အဘိဓာန်",
                 "lexicon",
                 1,
                 "winmetta-pd-decision",

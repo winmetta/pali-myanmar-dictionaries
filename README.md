@@ -36,14 +36,14 @@ Before compiling the unified master database (`pali-myanmar-master.db`), each pr
 
 ### A. Core Pāḷi → Burmese Lexicons
 
-| `source_id`              | Burmese Title             | Author / Compiler                                  | Scope                                                                |
-| ------------------------ | ------------------------- | -------------------------------------------------- | -------------------------------------------------------------------- |
-| `tipitaka-abhidhana`     | တိပိဋက ပါဠိ-မြန်မာ အဘိဓာန်      | သာသနာရေးဝန်ကြီးဌာန / မစိုးရိမ်စသည့် အဖွဲ့ ၅ ဖွဲ့ (1964–2023)     | 25 volumes (29 books), ~221,764 headwords with volume & page numbers |
-| `u-hoke-sein`            | ပဒတ္ထမဉ္ဇူသာ ပါဠိ-မြန်မာ အဘိဓာန် | ဦးဟုတ်စိန် (U Hoke Sein, 1954–1959)                    | 4-part lexicon, ~58,144 headwords (60,782 entries)                   |
-| `pali-abhidhana-chok`    | ပါဠိအဘိဓာန်ချုပ်               | လယ်တီပဏ္ဍိတ ဦးမောင်ကြီး (Ledi Paṇḍita U Maung Gyi, 1914) | ~13,745 concise Pāḷi–Burmese entries                                 |
-| `dhatuattha-pankone`     | ဓာတွတ္ထပန်းကုံး                | အရှင်ကုမာရ (Ashin Kumāra)                             | ~9,553 headwords (11,086 root/derivation entries)                    |
-| `visuddharama-abhidhana` | ဝိသုဒ္ဓါရုံ ပိဋကအဘိဓာန်           | မဟာဝိသုဒ္ဓါရုံဂဏဝါစကအဖွဲ့                                  | ~6,778 Pāḷi–Burmese entries (partial coverage)                       |
-| `pali-dhatu-abhidhana`   | ပါဠိဓာတ်အဘိဓာန်               | ပါဠိပါမောက္ခ ဆရာဉာဏ် (Prof. Sayā Ñāṇ)                 | ~1,882 Pāḷi dhātu roots (1,894 entries)                              |
+| `source_id`              | Burmese Title                    | Author / Compiler                                  | Scope                                                                |
+| ------------------------ | -------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------- |
+| `tipitaka-abhidhana`     | တိပိဋက ပါဠိ-မြန်မာ အဘိဓာန်             | သာသနာရေးဝန်ကြီးဌာန / မစိုးရိမ်စသည့် အဖွဲ့ ၅ ဖွဲ့ (1964–2023)     | 25 volumes (29 books), ~221,764 headwords with volume & page numbers |
+| `u-hoke-sein`            | ဦးဟုတ်စိန် ပဒတ္ထမဉ္ဇူသာ ပါဠိ-မြန်မာ အဘိဓာန် | ဦးဟုတ်စိန် (U Hoke Sein, 1954–1959)                    | 4-part lexicon, ~58,144 headwords (60,782 entries)                   |
+| `pali-abhidhana-chok`    | ပါဠိအဘိဓာန်ချုပ်                      | လယ်တီပဏ္ဍိတ ဦးမောင်ကြီး (Ledi Paṇḍita U Maung Gyi, 1914) | ~13,745 concise Pāḷi–Burmese entries                                 |
+| `dhatuattha-pankone`     | ဓာတွတ္ထပန်းကုံး                       | အရှင်ကုမာရ (Ashin Kumāra)                             | ~9,553 headwords (11,086 root/derivation entries)                    |
+| `visuddharama-abhidhana` | ဝိသုဒ္ဓါရုံ ပိဋကအဘိဓာန်                  | မဟာဝိသုဒ္ဓါရုံဂဏဝါစကအဖွဲ့                                  | ~6,778 Pāḷi–Burmese entries (partial coverage)                       |
+| `pali-dhatu-abhidhana`   | ပါဠိဓာတ်အဘိဓာန်                      | ပါဠိပါမောက္ခ ဆရာဉာဏ် (Prof. Sayā Ñāṇ)                 | ~1,882 Pāḷi dhātu roots (1,894 entries)                              |
 
 ### B. Topical, Story & Concordance Reference Works
 
@@ -56,9 +56,9 @@ Before compiling the unified master database (`pali-myanmar-master.db`), each pr
 
 ### C. Reverse Lexicon (Burmese → English → Pāḷi)
 
-| `source_id`       | Burmese Title                 | Author / Compiler    | Scope                                                                 |
-| ----------------- | ----------------------------- | -------------------- | --------------------------------------------------------------------- |
-| `u-hoke-sein-mep` | အများသုံး မြန်မာ-အင်္ဂလိပ်-ပါဠိ အဘိဓာန် | ဦးဟုတ်စိန် (U Hoke Sein) | 71,427 Burmese headwords mapped to English and Pāḷi with page numbers |
+| `source_id`       | Burmese Title                        | Author / Compiler    | Scope                                                                 |
+| ----------------- | ------------------------------------ | -------------------- | --------------------------------------------------------------------- |
+| `u-hoke-sein-mep` | ဦးဟုတ်စိန် အများသုံး မြန်မာ-အင်္ဂလိပ်-ပါဠိ အဘိဓာန် | ဦးဟုတ်စိန် (U Hoke Sein) | 71,427 Burmese headwords mapped to English and Pāḷi with page numbers |
 
 ---
 

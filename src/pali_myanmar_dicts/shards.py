@@ -19,7 +19,9 @@ SHARD_FORMAT = 1
 START_PREFIX = 3
 MAX_PREFIX = 8
 DEFAULT_MAX_BYTES = 1_000_000
-DEFAULT_EXCLUDED_TYPES = ("myanmar_term",)
+# Nothing is left out: the Burmese → English → Pāḷi reverse dictionary (`myanmar_term`, only
+# `u-hoke-sein-mep`) is in the shards since v0.3.0, with its English gloss in `x`.
+DEFAULT_EXCLUDED_TYPES: tuple[str, ...] = ()
 
 CC_BY_SA_ATTRIBUTION = (
     "Tipiṭaka Pāḷi-Myanmā Abhidhāna — digitised, IEBH / BTHAR, "
@@ -65,6 +67,8 @@ def _entry(row: sqlite3.Row, source_license: dict[str, str]) -> Entry:
     ):
         if row[field] is not None and row[field] != "":
             entry[short] = row[field]
+    if row["english_gloss"]:
+        entry["x"] = row["english_gloss"]
     if row["quality"] != "proofed":
         entry["q"] = row["quality"]
     if row["license_id"] != source_license[row["source_id"]]:

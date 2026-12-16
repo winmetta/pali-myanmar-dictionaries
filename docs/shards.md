@@ -22,10 +22,12 @@ s/<name>.json     the shards
 - **Keys, not headwords.** The files are split by the key, so ဓမ္မ, ဓမမ and ဓမ္မာ
   share a file. Entries from different dictionaries are never merged: each entry
   keeps its `source_id`, volume and page.
-- **Not included.** Entries of type `myanmar_term` (the Burmese → Pāḷi reverse
-  dictionary) are left out; `index.json` lists `excludedTypes`.
-- **Size.** About 8,800 files, 148 MB as JSON and 16 MB as the compressed archive. The
-  largest shard is under 1 MB (about 170 KB gzipped).
+- **Reverse dictionary included.** Since v0.3.0 the entries of type `myanmar_term`
+  (`u-hoke-sein-mep`, the Burmese → English → Pāḷi dictionary) are in the shards:
+  the headword is Burmese, `d` holds the Pāḷi equivalents and `x` the English.
+  Earlier releases left them out. `index.json` lists any `excludedTypes` (now none).
+- **Size.** About 8,800 files and 16 MB compressed with v0.2; v0.3.0 adds about 16 MB of JSON
+  for the reverse dictionary. The largest shard stays under 1 MB.
 
 ## Finding a shard
 
@@ -64,8 +66,8 @@ CC BY-SA 4.0, the attribution text the page must show).
 
 `s/<name>.json`: `{"v":1,"k":<keyVersion>,"p":<prefix>,"w":[[key, headword, iast, entries], …]}`
 sorted by key. Each entry has `s` (source id), `d` (definition text, exactly as
-stored) and, only when present, `t` (part of speech), `e` (etymology), `v` (volume),
-`g` (printed page), `q` (`ocr` or `incomplete`; absent means `proofed`) and `l`
+stored) and, only when present, `t` (part of speech), `e` (etymology), `x` (English
+gloss, v0.3.0; only `u-hoke-sein-mep` has it), `v` (volume), `g` (printed page), `q` (`ocr` or `incomplete`; absent means `proofed`) and `l`
 (licence when it differs from the dictionary's). Entries inside a group are in
 `rank` order.
 

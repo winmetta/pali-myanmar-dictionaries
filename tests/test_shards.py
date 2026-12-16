@@ -45,6 +45,10 @@ def _make_db(path: Path, rows: list[tuple[str, str, str, str, str]]) -> None:
             "VALUES (?,?,?,?,?,'1',?, 'proofed', 'winmetta-pd-decision', ?)",
             (source, kind, head, key, definition, number + 1, f"h{number}"),
         )
+        if kind == "myanmar_term":
+            conn.execute(
+                "UPDATE entries SET english_gloss = 'body' WHERE content_hash = ?", (f"h{number}",)
+            )
     conn.commit()
     conn.close()
 
@@ -75,12 +79,16 @@ class ShardTests(unittest.TestCase):
             self.assertIn("ဓမမ", index["split"])
             for key in keys:
                 self.assertTrue(_lookup(out, key), key)
-            self.assertEqual(_lookup(out, "ကိုယ်"), [])  # reverse entries are excluded
+            reverse = _lookup(out, "ကိုယ်")  # reverse entries are included, with their English gloss
+            self.assertEqual(len(reverse), 1)
+            self.assertEqual(reverse[0][3][0]["x"], "body")
+            self.assertNotIn("x", _lookup(out, "ဥ")[0][3][0])
             groups = _lookup(out, "ဓမမ")
             self.assertEqual(
                 [e["d"] for e in groups[0][3]], ["from a", "from b"]
             )  # best source first
-            self.assertEqual(index["entries"], len(rows) - 1)
+            self.assertEqual(index["entries"], len(rows))
+            self.assertEqual(index["excludedTypes"], [])
 
     def test_refuses_a_database_without_the_key_version(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

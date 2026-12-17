@@ -148,7 +148,9 @@ def _what_to_download(manifest: Manifest) -> str:
         f"({_n(full['entries'])} entries, {_n(full['zst_bytes'])} bytes). Adds CC BY-SA 4.0 OCR "
         "rows, so attribution and ShareAlike apply.",
         f"- **Lookup in a web page, with no server:** `{SHARDS}` "
-        f"({_n(shards['zst_bytes'])} bytes). Upload the files to a CDN.",
+        f"({_n(shards['zst_bytes'])} bytes). Upload the files to a CDN. From v0.3.0 it also "
+        "holds the reverse dictionary (`u-hoke-sein-mep`, Burmese to English and Pāḷi), with the "
+        "English in each entry's `x` field.",
     ]
     if "tarball" in pali_text:
         lines.append(

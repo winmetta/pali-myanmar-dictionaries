@@ -77,6 +77,8 @@ class ReleaseNotesTests(unittest.TestCase):
             self.assertIn(heading, notes)
         self.assertIn("387,137", notes)
         self.assertIn("## What to download", notes)
+        self.assertIn("u-hoke-sein-mep", notes)
+        self.assertIn("reverse dictionary", notes)
         self.assertIn("blob/v9.9.9/", notes)
         self.assertNotIn("](docs/", notes)
         self.assertNotIn("blob/main/", notes)

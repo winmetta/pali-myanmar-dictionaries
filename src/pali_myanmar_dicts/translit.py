@@ -68,17 +68,18 @@ _DEP_VOWEL_TO_MY: dict[str, str] = {
 _VELAR_STOPS = frozenset({"k", "kh", "g", "gh", "ṅ"})
 _HA_MEDIAL_BASES = frozenset({"ñ", "ṇ", "n", "m", "y", "l", "v", "ḷ"})
 _TALL_AA_SIMPLE_BASES = frozenset({"ခ", "ဂ", "င", "ဒ", "ပ", "ဝ"})
+_TALL_AA_MEDIAL_CLUSTERS = frozenset({"ဒွ", "ခွ", "ဝှ"})
 
 
 def _uses_tall_aa(base_my: str, sub_my: str, med_my: str) -> bool:
-    """Return True when a Pāḷi cluster takes tall `ါ` (`U+102B`) instead of `ာ` (`U+102C`)."""
-    if base_my in _TALL_AA_SIMPLE_BASES and not sub_my and not med_my:
-        return True
-    if base_my == "ဒ" and not sub_my and med_my == "\u103d":
-        return True
-    if base_my == "ဒ" and sub_my in {"\u1039ဒ", "\u1039ဓ"} and not med_my:
-        return True
-    return base_my == "ဂ" and sub_my == "\u1039ဂ" and not med_my
+    """Return True when a Pāḷi cluster takes tall `ါ` (`U+102B`) instead of `ာ` (`U+102C`).
+
+    The printed Sixth Synod books: tall after ခ ဂ င ဒ ပ ဝ (the top letter of a stack), and a medial
+    makes it short except ဒွ ခွ ဝှ. The same rule as `@winmetta/pali-script`.
+    """
+    if med_my:
+        return not sub_my and base_my + med_my in _TALL_AA_MEDIAL_CLUSTERS
+    return base_my in _TALL_AA_SIMPLE_BASES
 
 
 def _render_cluster_vowel(base_my: str, sub_my: str, med_my: str, vowel: str | None) -> str:

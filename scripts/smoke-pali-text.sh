@@ -4,7 +4,7 @@
 set -euo pipefail
 
 readonly BROWSER_BUDGET_GZIP=3072  # bytes: "." (normalization and the key)
-readonly TRANSLIT_BUDGET_GZIP=6144 # bytes: ".", "./translit" and the shared tables together
+readonly TRANSLIT_BUDGET_GZIP=6144 # bytes: ".", "./translit" together (the converter itself is in @winmetta/pali-script)
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 work="$(mktemp -d)"
@@ -25,13 +25,13 @@ check_browser_files() {
     local dist="$1"
     local sizes_index sizes_translit
     sizes_index="$(gzip_bytes "${dist}/index.js")"
-    sizes_translit="$(gzip_bytes "${dist}/index.js" "${dist}/translit.js" "${dist}/cluster.js")"
+    sizes_translit="$(gzip_bytes "${dist}/index.js" "${dist}/translit.js")"
     if [ "${sizes_index}" -gt "${BROWSER_BUDGET_GZIP}" ] || [ "${sizes_translit}" -gt "${TRANSLIT_BUDGET_GZIP}" ]; then
         printf 'Browser entry points over budget: index %s B, with translit %s B (gzip)\n' \
             "${sizes_index}" "${sizes_translit}" >&2
         return 1
     fi
-    if grep -lE 'sinhala\.js|from "node:|require\(' "${dist}/index.js" "${dist}/translit.js" "${dist}/cluster.js"; then
+    if grep -lE 'sinhala\.js|from "node:|require\(' "${dist}/index.js" "${dist}/translit.js"; then
         printf 'A browser entry point refers to Sinhala tables or a Node API\n' >&2
         return 1
     fi

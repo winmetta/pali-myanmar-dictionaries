@@ -499,6 +499,12 @@ must travel with the data it indexes.
   - `tests/test_stage3.py` verifies segment parsing, untagged filtering, deduplication,
     zero `♦မြ`/`♦စိန်` leakage, and byte-for-byte repeat-build reproducibility.
 
+  **Tall/short `ါ` `ာ` rebuild (2026-12-21):** after the transliterator took the printed-book
+  aa rule, a rebuild into `dist/aa-rebuild/stage3` changed `54` `pali-abhidhana-chok` and
+  `59` `visuddharama-abhidhana` headword spellings (for example `အတပ္ပာ` became `အတပ္ပါ`).
+  Entry and headword counts, `headword_norm`, `headword_iast` and definitions are identical,
+  because the key and the IAST fold the two signs. Releases up to v0.3.0 keep the old spelling.
+
 ### Stage 4: Book-Group ETL — 29-Book `tipitaka-abhidhana.db`
 
 - **Targets:**
@@ -560,6 +566,11 @@ must travel with the data it indexes.
     golden query latencies `0.01–0.09 ms`.
   - `tests/test_stage6.py` verifies variant license filtering, lemmatizer population,
     FTS5 indexing, and `PRAGMA integrity_check`.
+  - The same rebuild (`scripts/build-master.py --source-dir dist/aa-rebuild/stage3`, 2026-12-21)
+    changed `113` entry headwords and `13,613` `pali_lemmatizer` rows (`8,272` `dpr_breakup`,
+    `5,341` `dpr_stem`) in both masters, only in the `ါ`/`ာ` sign. Counts and sizes are
+    unchanged, and the lookup shards have `364,957` headwords (v0.3.0: `364,994`) because `37`
+    spellings now match another dictionary's.
 
 ### Stage 7: Release Packaging, Documentation & Checksums
 

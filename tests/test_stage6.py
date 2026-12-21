@@ -111,3 +111,32 @@ class Stage6Tests(unittest.TestCase):
                     "SELECT count(*) FROM entries_fts WHERE entries_fts MATCH 'headword : \"ဓမ္မ\"'"
                 ).fetchone()[0]
                 self.assertEqual(fts, 2)
+
+
+class BuildMasterScriptTests(unittest.TestCase):
+    def test_source_dir_replaces_only_same_named_defaults(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "build_master",
+            Path(__file__).resolve().parents[1] / "scripts" / "build-master.py",
+        )
+        assert spec and spec.loader
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        defaults = (Path("a/one.db"), Path("b/two.db"))
+        with tempfile.TemporaryDirectory() as directory:
+            first, second = Path(directory, "first"), Path(directory, "second")
+            first.mkdir()
+            second.mkdir()
+            (first / "two.db").touch()
+            (second / "two.db").touch()
+            self.assertEqual(module.resolve_source_dbs(defaults, []), list(defaults))
+            self.assertEqual(
+                module.resolve_source_dbs(defaults, [first]), [defaults[0], first / "two.db"]
+            )
+            self.assertEqual(
+                module.resolve_source_dbs(defaults, [first, second]),
+                [defaults[0], second / "two.db"],
+            )

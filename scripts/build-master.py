@@ -24,6 +24,18 @@ DEFAULT_SOURCE_DBS = (
 )
 
 
+def resolve_source_dbs(defaults: tuple[Path, ...], source_dirs: list[Path]) -> list[Path]:
+    """Return the default source databases, each replaced by a same-named file in a source dir."""
+    resolved = []
+    for default in defaults:
+        chosen = default
+        for folder in source_dirs:
+            if (folder / default.name).is_file():
+                chosen = folder / default.name
+        resolved.append(chosen)
+    return resolved
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("dist/stage6"))
@@ -43,9 +55,18 @@ def main() -> int:
         default="both",
         help="Which master variant(s) to build",
     )
+    parser.add_argument(
+        "--source-dir",
+        type=Path,
+        action="append",
+        default=[],
+        help="Take a source database from this folder instead of its default folder when a "
+        "file of the same name is there (repeatable; the last folder wins). Used to rebuild "
+        "the master databases from one rebuilt source without overwriting the other builds.",
+    )
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    source_dbs = list(DEFAULT_SOURCE_DBS)
+    source_dbs = resolve_source_dbs(DEFAULT_SOURCE_DBS, args.source_dir)
 
     if args.variant in ("all", "both"):
         res = compile_master_db(

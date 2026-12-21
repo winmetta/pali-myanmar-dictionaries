@@ -185,7 +185,10 @@ with its dependency recorded in its lockfile. The package must run in browsers
 without Node-only APIs or a dependency on raw dictionary data.
 
 **Migration status:** the experimental workspace package currently ports Myanmar
-normalization, loose lookup keys, and Myanmar/IAST/Sinhala transliteration. Local tests
+normalization, loose lookup keys, and Myanmar/IAST/Sinhala transliteration. Myanmar ⇄ IAST
+conversion calls `@winmetta/pali-script`; the package keeps the Sinhala tables, the
+ISO 15919 spelling and the headword key. Its tall/short `ါ` `ာ` rule is the printed-book rule
+(`winmetta-pali-script/docs/aa-form.md`), which the Python transliterator also follows. Local tests
 compare those functions against Python on distinct Stage 2 source headwords and
 compare the IAST conversions across all 221,764 BTHAR reference pairs. The
 Sinhala-to-Myanmar output and cleanup also match Python on all 115,357 cached

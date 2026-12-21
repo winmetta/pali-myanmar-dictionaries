@@ -42,6 +42,32 @@ test("transliterates reference words in both directions", async () => {
   }
 });
 
+test("uses the printed-book tall and short aa, the same as Python", async () => {
+  const { iastToMyanmar } = await import("../dist/translit.js");
+  const { sinhalaToMyanmar, iastToSinhala } = await import("../dist/sinhala.js");
+  for (const [iast, myanmar] of [
+    ["sikkhā", "သိက္ခာ"],
+    ["dānaṃ", "ဒါနံ"],
+    ["buddhā", "ဗုဒ္ဓါ"],
+    ["jivhā", "ဇိဝှါ"],
+    ["dvāra", "ဒွါရ"],
+    ["kāya", "ကာယ"],
+    ["sāra", "သာရ"],
+  ]) {
+    assert.equal(iastToMyanmar(iast), myanmar);
+    assert.equal(sinhalaToMyanmar(iastToSinhala(iast)), myanmar);
+  }
+});
+
+test("reads ISO 15919 spellings and keeps ï and ü", async () => {
+  const { iastToMyanmar, myanmarToIast } = await import("../dist/translit.js");
+  assert.equal(iastToMyanmar("saṁgha"), iastToMyanmar("saṃgha"));
+  assert.equal(iastToMyanmar("kuḷa"), iastToMyanmar("kul\u0324a"));
+  assert.equal(myanmarToIast("သံဃ", { iso15919: true }), "saṁgha");
+  assert.equal(myanmarToIast("ကဣ", { iso15919: true }), "kaï");
+  assert.equal(myanmarToIast("ကဣ"), "kai");
+});
+
 test("transliterates Sinhala Pāḷi in both directions", async () => {
   const { sinhalaToMyanmar, myanmarToSinhala } =
     await import("../dist/sinhala.js");

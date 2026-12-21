@@ -13,7 +13,10 @@ repeats them. A client built for another key version must stop and report it
 instead of silently missing entries. The `@winmetta/pali-text` package (its
 `.`, `./translit` and `./sinhala` entry points) is released as a tarball beside the
 datasets, and `schemas/headword-key-vectors.json` holds the golden key vectors made
-by the Python oracle. The Stage 2 builder is experimental.
+by the Python oracle. Myanmar ⇄ IAST conversion in the package is
+[`@winmetta/pali-script`](https://github.com/winmetta/winmetta-pali-script); the Python
+transliterator follows the same tall `ါ` / short `ာ` rule (printed Sixth Synod books), and a
+parity test keeps the two equal. The Stage 2 builder is experimental.
 To prepare the workspace for local tests or builds, run `npm ci` and then
 `npm run build:pali-text`. Run `npm run test:pali-text` and
 `PYTHONPATH=src python3 -m unittest discover -s tests -v` for the tests. The

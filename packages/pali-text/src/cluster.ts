@@ -1,4 +1,4 @@
-/** Roman Pāḷi to Myanmar tables and cluster rendering, shared by IAST and Sinhala conversion. */
+/** Roman Pāḷi to Myanmar tables and cluster rendering, used by the Sinhala conversion (Myanmar ⇄ IAST is `@winmetta/pali-script`). */
 
 export const romanToMyanmar: Record<string, string> = {
   kh: "ခ",
@@ -113,10 +113,10 @@ export function renderCluster(consonants: string[], vowel?: string): string {
   if (vowel === undefined) return prefix + cluster + "်";
   if (vowel in dependentVowels)
     return prefix + cluster + dependentVowels[vowel];
-  const tall =
-    (["ခ", "ဂ", "င", "ဒ", "ပ", "ဝ"].includes(base) && !subs && !med) ||
-    (base === "ဒ" && !subs && med === "ွ") ||
-    (base === "ဒ" && ["္ဒ", "္ဓ"].includes(subs) && !med) ||
-    (base === "ဂ" && subs === "္ဂ" && !med);
+  // The printed Sixth Synod books: tall after ခ ဂ င ဒ ပ ဝ (the top letter of a stack), and a medial
+  // makes it short except ဒွ ခွ ဝှ. Same rule as `@winmetta/pali-script`.
+  const tall = med
+    ? !subs && ["ဒွ", "ခွ", "ဝှ"].includes(base + med)
+    : ["ခ", "ဂ", "င", "ဒ", "ပ", "ဝ"].includes(base);
   return prefix + cluster + (vowel === "o" ? "ေ" : "") + (tall ? "ါ" : "ာ");
 }

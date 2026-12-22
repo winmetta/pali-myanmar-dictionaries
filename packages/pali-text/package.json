@@ -1,6 +1,6 @@
 {
   "name": "@winmetta/pali-text",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Myanmar-script Pāḷi text helpers: normalization, the loose headword key, and transliteration",
   "private": true,
   "type": "module",

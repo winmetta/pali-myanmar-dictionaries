@@ -242,6 +242,20 @@ def _pack_pali_text(repo_root: Path, destination: Path) -> Path:
     return destination / json.loads(result.stdout)[0]["filename"]
 
 
+def resolve_artifacts(
+    defaults: tuple[Path, ...], source_dirs: list[Path], repo_root: Path
+) -> list[Path]:
+    """Return each default artifact path, replaced by a same-named file in a source dir."""
+    resolved = []
+    for default in defaults:
+        chosen = repo_root / default
+        for folder in source_dirs:
+            if (repo_root / folder / default.name).is_file():
+                chosen = repo_root / folder / default.name
+        resolved.append(chosen)
+    return resolved
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", default="v0.2.0")
@@ -252,16 +266,26 @@ def main() -> int:
         default=Path("dist/stage6-v1/pali-myanmar-master.db"),
         help="master database the lookup shards are built from",
     )
+    parser.add_argument(
+        "--source-dir",
+        type=Path,
+        action="append",
+        default=[],
+        help="Take an artifact from this folder instead of its default folder when a file of "
+        "the same name is there (repeatable; the last folder wins). The lookup shards are "
+        "built from the master database found this way.",
+    )
     args = parser.parse_args()
     repo_root = Path(__file__).resolve().parents[1]
-    artifacts = [repo_root / p for p in DEFAULT_ARTIFACTS]
+    artifacts = resolve_artifacts(DEFAULT_ARTIFACTS, args.source_dir, repo_root)
+    shards_from = resolve_artifacts((args.shards_from,), args.source_dir, repo_root)[0]
     for artifact in artifacts:
         if artifact.suffix == ".db" and artifact.is_file():
             _stamp(artifact)  # shards require the key version in the database
     with tempfile.TemporaryDirectory() as scratch:
         tarball = _pack_pali_text(repo_root, Path(scratch))
         shards_dir = Path(scratch) / "shards"
-        build_shards(repo_root / args.shards_from, shards_dir)
+        build_shards(shards_from, shards_dir)
         manifest = package_release(
             artifacts=artifacts,
             output_dir=args.output_dir,

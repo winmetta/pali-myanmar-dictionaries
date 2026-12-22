@@ -143,7 +143,8 @@ def _what_to_download(manifest: Manifest) -> str:
     pali_text: dict[str, object] = manifest["pali_text"]  # type: ignore[assignment]
     lines = [
         f"- **An app with no ShareAlike duty:** `{PD_MASTER}` ({_n(pd['entries'])} entries, "
-        f"{_n(pd['zst_bytes'])} bytes). Public-domain and CC0 rows only.",
+        f"{_n(pd['zst_bytes'])} bytes). Public-domain and CC0 entries only; "
+        "the lemmatizer's `dpr_*` rows have no confirmed licence (see `DATA-LICENSES.md`).",
         f"- **Full coverage of the 29-book _Tipiṭaka Abhidhāna_:** `{FULL_MASTER}` "
         f"({_n(full['entries'])} entries, {_n(full['zst_bytes'])} bytes). Adds CC BY-SA 4.0 OCR "
         "rows, so attribution and ShareAlike apply.",

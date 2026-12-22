@@ -128,3 +128,30 @@ class Stage7Tests(unittest.TestCase):
             first = hashlib.sha256(db.read_bytes()).hexdigest()
             mod._stamp(db)
             self.assertEqual(hashlib.sha256(db.read_bytes()).hexdigest(), first)
+
+
+class PackageReleaseSourceDirTests(unittest.TestCase):
+    def test_source_dir_replaces_only_same_named_artifacts(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "package_release",
+            Path(__file__).resolve().parents[1] / "scripts" / "package-release.py",
+        )
+        assert spec and spec.loader
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        defaults = (Path("dist/a/one.db"), Path("dist/b/two.db"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "new").mkdir()
+            (root / "new" / "two.db").touch()
+            self.assertEqual(
+                module.resolve_artifacts(defaults, [], root),
+                [root / "dist/a/one.db", root / "dist/b/two.db"],
+            )
+            self.assertEqual(
+                module.resolve_artifacts(defaults, [Path("new")], root),
+                [root / "dist/a/one.db", root / "new" / "two.db"],
+            )

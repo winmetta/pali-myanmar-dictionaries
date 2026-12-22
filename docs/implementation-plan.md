@@ -597,3 +597,23 @@ must travel with the data it indexes.
 | **Git LFS**                                    | Metered against **repo owner's** quota (**10 GiB/month** free bandwidth & storage on GitHub Free; 250 GiB on Team). | Once external users/bots clone 10 GiB in a month, GitHub blocks all LFS clones (`This repository is over its data quota`) or bills overages; old DB rebuilds bloat storage forever. | **Do NOT use.**                                                               |
 | **Google Drive**                               | Uses Google Workspace storage; undocumented ~24h per-file download rate-limit lockouts on popular files.            | Files `>100 MB` return an HTML virus-scan confirmation page (`uuid=` token) that breaks `curl`/`wget` scripts; no version tags; tied to account/folder lifecycle.                   | **Do NOT use as primary** (optional manual backup only).                      |
 | **Hugging Face Datasets**                      | Free public dataset hosting (up to 300 GB+, 50 GB/file), Git/HTTP/Parquet viewer.                                   | Great for Python/NLP users (`load_dataset`) and browser SQL preview over `.jsonl` / Parquet.                                                                                        | **Recommended Optional Mirror** for the `.jsonl` files once Stage 7 ships.    |
+
+---
+
+## 7. Future work / to-do
+
+### Find the source of a Pāḷi quotation in the Tipiṭaka
+
+_Recorded 2026-12-21. Not started, and not part of Stages 0–7._
+
+- [ ] Search inside the Sixth Buddhist Council (Chaṭṭha Saṅgāyana) Tipiṭaka books: given a few Pāḷi words or a sentence, find where they come from (book, volume, page or paragraph number, and category) so the reader can look up the source.
+
+Questions to settle before any design or code:
+
+1. **Text source and licence.** Which digital text is used? The VRI [`tipitaka-xml`](https://github.com/VipassanaTech/tipitaka-xml) text is licensed for non-commercial use. Do not commit or ship it, or an index built from it, without checking the terms.
+2. **Fidelity to the printed books.** VRI's Myanmar text is generated from a Devanagari master, and its spellings can differ from print (see [`aa-form.md`](https://github.com/winmetta/winmetta-pali-script/blob/main/docs/aa-form.md) in `winmetta-pali-script`). Which printed edition must page numbers refer to, and do the source's page and paragraph markers match it?
+3. **Where it lives.** This repository builds dictionaries. Does Tipiṭaka text search belong here or in a separate repository?
+4. **Matching.** How are Myanmar and IAST input, tall `ါ` and short `ာ`, spacing, punctuation, sandhi, inflection and partial quotations handled? The loose headword key (`toHeadwordNorm` in `@winmetta/pali-text`) already folds `ါ` to `ာ`, but it was made for headwords, not running text.
+5. **Serving.** Static index files, like the [lookup shards](shards.md), or a search service?
+
+Related work to check first: `winmetta-platform` already has a [book search](https://github.com/winmetta/winmetta-platform/blob/main/docs/book-search.md) that finds passages inside Dhamma Library PDFs and links to the PDF page, using a SQLite FTS5 index behind a search API. It may be reusable, but its results cite PDF pages, not Tipiṭaka volume, printed page or paragraph numbers.

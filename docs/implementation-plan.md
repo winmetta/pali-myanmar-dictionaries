@@ -54,7 +54,7 @@
 | 10  | `pitaka-lamnyun`         | **ပိဋကလမ်းညွှန် (အတွဲ ၁–၃)** — ဆရာတော် ဦးသီဟဗလ                        | `index_only`     | `pndaza/pitakaguide.db` + `pndaza/pitaka_guide_topic.csv`                                        | None                                                                                                                                              |
 | 11  | `u-hoke-sein-mep`        | **ဦးဟုတ်စိန် အများသုံး မြန်မာ-အင်္ဂလိပ်-ပါဠိ အဘိဓာန်** — ဦးဟုတ်စိန်            | `reverse_my_pli` | `pndaza/mep.db` (has `page_number`; cross-check 4,383 extra rows in `tipitaka_pali.db` `book=8`) | None                                                                                                                                              |
 
-_(Optional Stage 6/7 auxiliary module: `pali_lemmatizer` built from permissive stem/compound breakup tables in `tipitaka-pali-reader/tipitaka_pali.db` (`dpr_stem`, `dpr_breakup`) and `pndaza/palinlp2/`, plus `freococo/pali-words-myanmar-script.jsonl` (`CC0-1.0`). Keep `dpd/dpd.db` strictly out of permissive builds due to DPD's non-commercial license.)_
+_(Optional Stage 6/7 auxiliary module: `pali_lemmatizer` built from stem/compound breakup tables (licence not confirmed, see `DATA-LICENSES.md` section 2) in `tipitaka-pali-reader/tipitaka_pali.db` (`dpr_stem`, `dpr_breakup`) and `pndaza/palinlp2/`, plus `freococo/pali-words-myanmar-script.jsonl` (`CC0-1.0`). Keep `dpd/dpd.db` strictly out of permissive builds due to DPD's non-commercial license.)_
 
 ---
 
@@ -549,7 +549,7 @@ must travel with the data it indexes.
 ### Stage 6: Master Database Compiler, FTS5 Index & Pāḷi Lemmatizer
 
 - **Deliverables:**
-  - A master compiler: attaches the selected per-source SQLite DBs, populates `sources`, `source_volumes`, `entries`, and `entries_fts`, and builds `pali_lemmatizer` (permissive Myanmar-script inflection→lemma & sandhi breakup lookup from `dpr_stem` / `dpr_breakup` / `palinlp2` / `freococo`). Keep this dataset-specific compiler in this repository as the builder migrates to TypeScript.
+  - A master compiler: attaches the selected per-source SQLite DBs, populates `sources`, `source_volumes`, `entries`, and `entries_fts`, and builds `pali_lemmatizer` (Myanmar-script inflection→lemma & sandhi breakup lookup from `dpr_stem` / `dpr_breakup` / `palinlp2` / `freococo`). Keep this dataset-specific compiler in this repository as the builder migrates to TypeScript.
   - Produce two master variants if needed:
     1. `pali-myanmar-master.db` (all sources, including `CC-BY-SA-4.0` OCR gap-fills in `tipitaka-abhidhana`, clearly labeled).
     2. `pali-myanmar-master-pd.db` (`winmetta-pd-decision` & `CC0-1.0` rows only).

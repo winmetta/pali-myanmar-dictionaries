@@ -10,9 +10,14 @@ Every release provides two complete SQLite + FTS5 master databases (and matching
 | **Compressed size (`.db.zst`)**             | `164,746,034` bytes (`~157 MiB`)                                                      | `179,057,767` bytes (`~171 MiB`)                                                 |
 | **Uncompressed size (`.db`)**               | `877,142,016` bytes (`~836 MiB`)                                                      | `942,850,048` bytes (`~899 MiB`)                                                 |
 | **Licenses in `entries`**                   | `winmetta-pd-decision` only                                                           | `winmetta-pd-decision` + `CC-BY-SA-4.0`                                          |
-| **Auxiliary `pali_lemmatizer` rows**        | `1,354,213` (`CC0-1.0`)                                                               | `1,354,213` (`CC0-1.0`)                                                          |
+| **Auxiliary `pali_lemmatizer` rows**        | `1,354,213` (licence partly unconfirmed, see below)                                   | `1,354,213` (licence partly unconfirmed, see below)                              |
 | **ShareAlike (`CC-BY-SA-4.0`) obligations** | **None**                                                                              | **Yes** — redistributing derivatives requires `CC BY-SA 4.0` + attribution       |
 | **Best for**                                | Proprietary, closed-source, App Store, or MIT/BSD/Apache projects avoiding ShareAlike | Complete 29-book _Tipiṭaka Abhidhāna_ coverage when `CC BY-SA 4.0` is compatible |
+
+> **Lemmatizer licence:** only the `freococo` rows of `pali_lemmatizer` are `CC0-1.0`. The licence of
+> the `dpr_stem` and `dpr_breakup` rows is not confirmed and may be non-commercial. Both masters include
+> them, so delete them before using either database where that matters. See
+> [DATA-LICENSES.md](../DATA-LICENSES.md) section 2.
 
 ## Why Two Databases Exist
 
